@@ -12,11 +12,6 @@ The system combines **self-reported data** with **speech recognition** and **eye
   - Automatic scoring system with individual and total risk levels.
   - Results saved in the **user dashboard**.
 
-- **Live Video Interview**
-  - Browser-based video recording.
-  - **Speech Recognition** using Whisper for transcribing and analyzing spoken responses.
-  - **Eye & Gaze Tracking** using MediaPipe/CNN to detect deviations in attention and behavior.
-
 - **Dashboard**
   - Displays questionnaire scores and interview analysis results.
   - Visualizations (pie charts, bar graphs) for risk areas.
@@ -28,11 +23,8 @@ The system combines **self-reported data** with **speech recognition** and **eye
 
 - **Frontend:** HTML, CSS (Tailwind), JavaScript  
 - **Backend:** Django (Python)  
-- **Database:** SQLite / PostgreSQL  
-- **Machine Learning Models:**
-  - CNN for gaze classification
-  - Whisper for speech recognition
-- **Libraries:** OpenCV, MediaPipe, Pandas, NumPy, Matplotlib, TextBlob, spaCy
+- **Database:** SQLite  
+- **Libraries:** MediaPipe, Pandas, NumPy, Matplotlib, TextBlob, spaCy
 
 ---
 
