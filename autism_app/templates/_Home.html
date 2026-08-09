@@ -1,0 +1,272 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<body class=" ">
+  <!DOCTYPE html>
+  <html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" type="image/png" href="https://clipground.com/images/autism-symbol-png-19.png">
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <style>
+      .hero {
+        background: url("{% static 'images/1743084584418.jpg' %}") no-repeat center center/cover;
+      }
+    </style>
+    <title>AutiVerse</title>
+  </head> 
+
+  <body>
+
+    <nav class="bg-white shadow-md">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex justify-between items-center">
+
+          <div class="flex items-center">
+            <button id="menu-btn" class="lg:hidden p-2 rounded-md focus:outline-none">
+              <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h8m-8 6h16"></path>
+              </svg>
+            </button>
+            <div class="flex items-center">
+              <img src="https://clipground.com/images/autism-symbol-png-19.png" alt="Autism Support" class="w-10">
+              <a href="{% url 'home2' %}" class=" text-2xl font-bold ms-4 text-[#ff6b6b]">AutiVerse</a>
+            </div>
+          </div>
+          <div class="hidden lg:flex space-x-1">
+            <a href="{% url 'home2' %}"
+              class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b] bg-pink-100 rounded-md text-[#ff6b6b]">Home</a>
+            <a href="{% url 'about2' %}"
+              class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+
+          </div>
+
+          <div class="relative" id="profile-container">
+            <button id="profile-btn" class="p-2 rounded-full focus:outline-none">
+              <img src="{% static 'img/circle-user-solid.svg' %}" alt="Profile" class="w-10 rounded-full">
+            </button>
+            <div id="profile-menu" class="hidden absolute right-0 mt-3 bg-white shadow-lg rounded-md w-32">
+              <a href="{% url 'profile' %}"
+                class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Profile</a>
+              <a href="{% url 'dashboard' %}"
+                class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Dashboard</a>
+              <a href="{% url 'home' %}" onclick="logout()"
+                class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Log out</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="mobile-menu" class="hidden lg:hidden bg-white shadow-md py-2">
+        <a href="{% url 'home2' %}"
+          class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b] bg-pink-100 rounded-md text-[#ff6b6b]">Home</a>
+        <a href="{% url 'about2' %}"
+          class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+
+      </div>
+    </nav>
+    <header class=" hero h-screen flex flex-col justify-center items-center text-center">
+      <div class="bg-black bg-opacity-20 p-5 rounded-md">
+        <h2 class="text-4xl font-bold">Empowering Lives Through Support</h2>
+        <p class="mt-3 text-lg">Providing essential intervention and care for autism.</p>
+        <button class="mt-10"><a href="#learn_more"
+            class=" bg-[#ff6b6b] text-white px-6 py-3 rounded-md text-lg font-semibold hover:bg-[#f6ac91]">
+            Learn More
+          </a></button>
+      </div>
+    </header>
+
+    <section class="py-16 bg-gray-50 text-center" id="learn_more">
+      <h2 class="text-4xl font-bold text-[#ff6b6b]">How AutiVerse Works</h2>
+      <p class="text-lg max-w-xl mx-auto mt-2">AI-powered analysis to detect autism patterns and provide personalized
+        support.</p>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto px-6">
+        <div class="p-6 bg-white rounded-lg shadow-md">
+          <img src="https://cdn-icons-png.flaticon.com/512/3075/3075923.png" class="w-16 mx-auto mb-4">
+          <h3 class="text-xl font-semibold">Early Detection</h3>
+          <p>AI analyzes facial expressions and gestures to detect autism early.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg shadow-md">
+          <img src="https://cdn-icons-png.flaticon.com/512/3811/3811276.png" class="w-16 mx-auto mb-4">
+          <h3 class="text-xl font-semibold">Personalized Support</h3>
+          <p>Get tailored therapy recommendations and interactive exercises.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg shadow-md">
+          <img src="https://cdn-icons-png.flaticon.com/512/2013/2013426.png" class="w-16 mx-auto mb-4">
+          <h3 class="text-xl font-semibold">Parent Dashboard</h3>
+          <p>Track your child's progress with AI insights and reports.</p>
+        </div>
+      </div>
+    </section>
+
+
+
+    <section class="py-16 bg-[#ff6b6b] text-center text-white">
+      <h2 class="text-3xl md:text-4xl font-bold mb-4">Join Our Mission</h2>
+      <p class="max-w-2xl mx-auto mb-6">
+        Understanding autism is the first step towards making a difference. Join us in creating an inclusive world for
+        every child.
+      </p>
+      <h3 class="text-2xl font-semibold italic">"Together, We Make a Difference!"</h3>
+    </section>
+    <section class="py-16 text-black bg-gray-50">
+      <div class="text-center">
+        <h2 class="text-3xl md:text-4xl font-bold mb-4 text-[#ff6b6b]">Why Choose AutiVerse?</h2>
+        <p class=" max-w-xl mx-auto">Utilizes AI for questionnaire-based screening, video interview
+          analysis detection to assess autism likelihood and provide
+          insights on strengths and weaknesses</p>
+      </div>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto px-6">
+        <div class="p-6 bg-white rounded-lg text-center shadow-md">
+          <h3 class="text-xl font-semibold mb-2">AI-Based Autism Detection</h3>
+          <p>Utilizes AI for questionnaire-based screening, video interview
+            analysis detection to assess autism likelihood and provide
+            insights on strengths and weaknesses.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg text-center shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Personalized Support & Therapy</h3>
+          <p>Customized therapy and exercises tailored to the child's unique needs.
+            The platform continuously adapts based on progress, ensuring a
+            structured yet flexible approach to skill-building and emotional
+            well-being for individuals with autism.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg text-center shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Enhanced Parental Guidance</h3>
+          <p>Parents receive reports & insights to track progress and improve interactions.
+            AI-driven suggestions help parents engage in meaningful activities
+            with their children, fostering better communication and development
+            of social and cognitive skills.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg text-center shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Intervention & Skill-Building Activities</h3>
+          <p>Offers role-playing challenges, mini-games to improve
+            communication, cognitive, and social skills with adaptive
+            learning based on progress.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg text-center shadow-md">
+          <h3 class="text-xl font-semibold mb-2">Communication & Community Support</h3>
+          <p>Offers real-time chat, forums, and peer matching to connect
+            users with similar abilities or weaknesses for support and
+            collaboration on group or individual projects.
+          </p>
+        </div>
+      </div>
+
+    </section>
+
+    <section class=" py-20 bg-[#ff6b6b] text-center text-white">
+      <h2 class="text-4xl font-bold ">Our Mission & Values</h2>
+      <p class="text-lg max-w-xl mx-auto mt-3">
+        We are committed to empowering children with autism by providing advanced AI-driven solutions and personalized
+        therapies.
+      </p>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-3 max-w-6xl mx-auto px-6 text-black">
+        <div class="p-6 bg-white rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold">Empathy First</h3>
+          <p class="mt-2">Understanding each child's unique needs and providing a supportive environment.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold">Innovation & AI</h3>
+          <p class="mt-2">Utilizing AI-powered solutions for early detection and personalized therapy plans.</p>
+        </div>
+        <div class="p-6 bg-white rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold">Community Support</h3>
+          <p class="mt-2">Building a strong, inclusive community for parents, caregivers, and children.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 bg-white text-center">
+      <h2 class="text-4xl font-bold text-[#ff6b6b]">Success Stories</h2>
+      <p class="text-lg max-w-xl mx-auto mt-3">Meet the families whose lives changed with our support.</p>
+
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto px-6">
+        <div class="p-6 bg-gray-100 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold">Aarav’s Progress</h3>
+          <p class="mt-2">Aarav struggled with communication, but with our therapy, he now interacts confidently.</p>
+        </div>
+        <div class="p-6 bg-gray-100 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold">Anika’s Journey</h3>
+          <p class="mt-2">Anika’s parents were unaware of early autism signs. Our AI detection helped them start therapy
+            early.</p>
+        </div>
+        <div class="p-6 bg-gray-100 rounded-lg shadow-md">
+          <h3 class="text-xl font-semibold">Rohan’s Growth</h3>
+          <p class="mt-2">With structured learning activities, Rohan made incredible progress in school.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 bg-[#ff6b6b] text-center text-white">
+      <h2 class="text-4xl font-bold ">Frequently Asked Questions</h2>
+      <p class="text-lg max-w-xl mx-auto mt-3">Have questions? We have answers!</p>
+
+      <div class="mt-10 max-w-4xl mx-auto text-left text-black">
+        <div class="bg-white p-5 mb-4 rounded-lg shadow-md ">
+          <h3 class="text-lg font-semibold">❓ What is autism?</h3>
+          <p class="mt-1 text-gray-600">Autism is a neurological condition that affects communication, behavior, and
+            social interactions.</p>
+        </div>
+        <div class="bg-white p-5 mb-4 rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold">❓ How does AI help in autism detection?</h3>
+          <p class="mt-1 text-gray-600">AI analyzes behavioral patterns to detect early signs of autism, helping in
+            early intervention.</p>
+        </div>
+        <div class="bg-white p-5 mb-4 rounded-lg shadow-md">
+          <h3 class="text-lg font-semibold">❓ Is therapy personalized for each child?</h3>
+          <p class="mt-1 text-gray-600">Yes! Every child gets customized therapy plans based on their needs.</p>
+        </div>
+      </div>
+    </section>
+    <footer class="py-6 text-center">
+      <p>&copy; 2025 AutiVerse - Supporting Autism with Technology & Love</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+      <script>
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const profileBtn = document.getElementById('profile-btn');
+        const profileMenu = document.getElementById('profile-menu');
+        const profileContainer = document.getElementById('profile-container');
+      
+        // Mobile menu toggle
+        menuBtn?.addEventListener('click', function () {
+          mobileMenu?.classList.toggle('hidden');
+        });
+      
+        // Profile dropdown toggle
+        profileBtn?.addEventListener('click', function (event) {
+          event.stopPropagation();
+          profileMenu?.classList.toggle('hidden');
+        });
+      
+        // Hide profile menu when clicking outside
+        document.addEventListener('click', function (event) {
+          if (!profileContainer?.contains(event.target)) {
+            profileMenu?.classList.add('hidden');
+          }
+        });
+      
+        // Check if logged in
+          if (localStorage.getItem('isLoggedIn') !== 'true') {
+          window.location.href = "{% url 'home2' %}";
+        }
+      
+        // Logout function
+        function logout() {
+          localStorage.removeItem('isLoggedIn');
+          window.location.href = "{% url 'logout' %}";
+        }
+      </script>
+    </script>
+  
+  </body>
+
+  </html>

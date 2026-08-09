@@ -1,0 +1,259 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Form</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="">
+  <nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex justify-between items-center 
+              ">
+
+        <div class="flex items-center">
+          <button id="menu-btn" class="lg:hidden p-2 rounded-md focus:outline-none">
+            <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h8m-8 6h16"></path>
+            </svg>
+          </button>
+
+          <div class="flex items-center">
+            <img src="https://clipground.com/images/autism-symbol-png-19.png" alt="Autism Support" class="w-10">
+            <a href="{% url 'home' %}" class=" text-2xl font-bold ms-4 text-[#ff6b6b]">AutiVerse</a>
+          </div>
+        </div>
+
+        <div class="hidden lg:flex space-x-1">
+          <a href="{% url 'home' %}"
+            class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">Home</a>
+          <a href="{% url 'about' %}"
+            class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+
+        </div>
+
+        <div class="relative" id="profile-container">
+          <button id="profile-btn" class="p-2 rounded-full focus:outline-none">
+            <img src="{% static 'img/circle-user-solid.svg' %}" alt="Profile" class="w-10 rounded-full">
+          </button>
+
+          <div id="profile-menu" class="hidden absolute right-0 mt-3 bg-white shadow-lg rounded-md w-32">
+            <a href="{% url 'login' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Log In</a>
+            <a href="{% url 'signup' %}" class="block px-4 py-2 text-[#ff6b6b] hover:bg-gray-100 hover:rounded-md">Sign Up</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-white shadow-md py-2">
+      <a href="{% url 'home' %}"
+        class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">Home</a>
+      <a href="{% url 'about' %}"
+        class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+
+    </div>
+  </nav>
+  <div class="flex items-center justify-center min-h-screen bg-gray-100">
+    <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-md mt-20 mb-20">
+      <h2 class="text-2xl font-bold text-center mb-4">Register</h2>
+      {% comment %} <form id="registerForm" class="space-y-4" onsubmit="handleRegistration(event)">
+        <div>
+          <label for="name" class="block font-medium">Full Name:</label>
+          <input type="text" id="name" name="name" required class="w-full p-2 border border-gray-300 rounded-md">
+        </div>
+
+        <div>
+          <label for="username" class="block font-medium">Username:</label>
+          <input type="text" id="username" name="username" required
+            class="w-full p-2 border border-gray-300 rounded-md">
+        </div>
+
+        <div>
+          <label for="password" class="block font-medium">Password (min 6 chars):</label>
+          <input type="password" id="password" name="password" required
+            class="w-full p-2 border border-gray-300 rounded-md">
+        </div>
+
+        <div>
+          <label for="height" class="block font-medium">Height (cm):</label>
+          <input type="number" id="height" name="height" required class="w-full p-2 border border-gray-300 rounded-md">
+        </div>
+
+        <div>
+          <label for="gender" class="block font-medium">Gender:</label>
+          <select id="gender" name="gender" required class="w-full p-2 border border-gray-300 rounded-md">
+            <option value="">Select</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="age" class="block font-medium">Age:</label>
+          <input type="number" id="age" name="age" required min="1" max="120"
+            class="w-full p-2 border border-gray-300 rounded-md">
+        </div>
+
+        <div>
+          <label for="photo" class="block font-medium">Upload Photo:</label>
+          <input type="file" id="photo" name="photo" accept="image/*"
+            class="w-full p-2 border border-gray-300 rounded-md">
+        </div>
+
+        <button type="submit" class="w-full bg-[#ff6b6b] text-white p-2 rounded-md hover:bg-[#f6ac91]">
+          Register
+        </button>
+
+        <div class="text-center">
+          <span class="text-gray-600">Already have an account? </span>
+          <a href="{% url 'login' %}" class="text-[#ff6b6b] hover:underline">Login here</a>
+        </div>
+      </form> {% endcomment %}
+      <!-- Form for Signup -->
+      <form method="POST" action="{% url 'signup' %}">
+        {% csrf_token %}
+        <div class="space-y-4">
+          <div>
+            <label for="name" class="block font-medium">Full Name:</label>
+            <input type="text" name="name" placeholder="Full Name" required class="w-full p-2 border border-gray-300 rounded-md">
+          </div>
+
+          <div>
+            <label for="username" class="block font-medium">Username:</label>
+            <input type="text" name="username" placeholder="Username" required class="w-full p-2 border border-gray-300 rounded-md">
+          </div>
+
+          <div>
+            <label for="password" class="block font-medium">Password:</label>
+            <input type="password" name="password" placeholder="Password" required class="w-full p-2 border border-gray-300 rounded-md">
+          </div>
+
+          <div>
+            <label for="height" class="block font-medium">Height (cm):</label>
+            <input type="number" name="height" placeholder="Height" required class="w-full p-2 border border-gray-300 rounded-md">
+          </div>
+
+          <div>
+            <label for="gender" class="block font-medium">Gender:</label>
+            <select name="gender" required class="w-full p-2 border border-gray-300 rounded-md">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="age" class="block font-medium">Age:</label>
+            <input type="number" name="age" placeholder="Age" required class="w-full p-2 border border-gray-300 rounded-md">
+          </div>
+
+          {% comment %} <div>
+            <label for="photo" class="block font-medium">Upload Photo:</label>
+            <input type="file" id="photo" name="photo" accept="image/*" class="w-full p-2 border border-gray-300 rounded-md">
+          </div> {% endcomment %}
+
+          <button type="submit" class="w-full bg-[#ff6b6b] text-white p-2 rounded-md hover:bg-[#f6ac91]">
+            Register
+          </button>
+
+          <div class="text-center">
+            <span class="text-gray-600">Already have an account? </span>
+            <a href="{% url 'login' %}" class="text-[#ff6b6b] hover:underline">Login here</a>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const profileBtn = document.getElementById('profile-btn');
+    const profileMenu = document.getElementById('profile-menu');
+    const profileContainer = document.getElementById('profile-container');
+
+    menuBtn.addEventListener('click', function () {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    profileBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      profileMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!profileContainer.contains(event.target)) {
+        profileMenu.classList.add('hidden');
+      }
+    });
+  </script>
+  {% comment %} <script>
+    function handleRegistration(event) {
+      event.preventDefault();
+
+      const name = document.getElementById('name').value;
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const height = document.getElementById('height').value;
+      const gender = document.getElementById('gender').value;
+      const age = document.getElementById('age').value;
+
+      if (password.length < 6) {
+        showToast('Password must be at least 6 characters', 'error');
+        return;
+      }
+
+      if (age < 1 || age > 120) {
+        showToast('Please enter a valid age', 'error');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+
+      if (users.some(u => u.username === username)) {
+        showToast('Username already exists', 'error');
+        return;
+      }
+
+      const newUser = {
+        name,
+        username,
+        password,
+        height,
+        gender,
+        age,
+        photo: ''
+      };
+
+      users.push(newUser);
+
+      localStorage.setItem('users', JSON.stringify(users));
+
+      showToast('Registration successful! Redirecting to login...', 'success');
+
+      setTimeout(() => {
+        window.location.href = "{% url 'login' %}";
+      }, 2000);
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white ${type === 'error' ? 'bg-red-500' :
+        type === 'success' ? 'bg-green-500' : 'bg-blue-500'
+        }`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  </script> {% endcomment %}
+</body>
+
+</html>

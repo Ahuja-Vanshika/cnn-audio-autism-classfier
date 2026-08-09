@@ -1,0 +1,301 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        #pieChart {
+            max-width: 400px;
+            max-height: 400px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            box-shadow: 8px 8px 16px #cfcfcf, -8px -8px 16px #ffffff;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-r from-pink-300 to-orange-300 min-h-screen flex flex-col">
+
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center">
+
+                <div class="flex items-center">
+                    <button id="menu-btn" class="lg:hidden p-2 rounded-md focus:outline-none">
+                        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h8m-8 6h16"></path>
+                        </svg>
+                    </button>
+
+                    <div class="flex items-center">
+                        <img src="https://clipground.com/images/autism-symbol-png-19.png" alt="Autism Support"
+                            class="w-10">
+                        <a href="{% url 'home2' %}" class=" text-2xl font-bold ms-4 text-[#ff6b6b]">AutiVerse</a>
+                    </div>
+                </div>
+
+                <div class="hidden lg:flex space-x-1">
+                    <a href="{% url 'home2' %}"
+                        class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">Home</a>
+                    <a href="{% url 'about2' %}"
+                        class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+                </div>
+
+                <div class="relative" id="profile-container">
+                    <button id="profile-btn" class="p-2 rounded-full focus:outline-none">
+                        <img src="{% static 'images/circle-user-solid.svg' %}" alt="Profile" class="w-10 rounded-full">
+                    </button>
+
+                    <div id="profile-menu" class="hidden absolute right-0 mt-3 bg-white shadow-lg rounded-md w-32 z-50">
+                        <a href="{% url 'profile' %}"
+                            class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Profile</a>
+                        <a href="{% url 'dashboard' %}"
+                            class="block px-4 py-2 hover:bg-gray-100 hover:rounded-md text-[#ff6b6b]">Dashboard</a>
+                        <a href="{% url 'logout' %}" onclick="logout()"
+                            class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Log out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-white shadow-md py-2">
+        <a href="{% url 'home2' %}"
+            class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">Home</a>
+        <a href="{% url 'about2' %}"
+            class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+
+    </div>
+    </nav>
+
+    <section class="flex-grow p-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+            <div class="card p-8 rounded-2xl shadow-xl">
+                <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Profile Data</h2>
+                <div class="grid grid-cols-2 gap-6 text-lg">
+                    <div><span class="font-semibold">Name:</span> {{ user.name }}</div>
+                    <div><span class="font-semibold">Age:</span> {{ user.age }}</div>
+                    <div><span class="font-semibold">Gender:</span> {{ user.gender }}</div>
+                    <div><span class="font-semibold">Height:</span> {{ user.height }}</div>
+                    <div><span class="font-semibold">Blood Group:</span> {{ user.blood_group }}</div>
+                    <div><span class="font-semibold">DOB:</span> {{ user.dob|date:"Y-m-d" }}</div>
+                    <div><span class="font-semibold">Location:</span> {{ user.location }}</div>
+                </div>
+            </div>
+
+            <div class="card p-8 rounded-2xl shadow-xl">
+                <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Severity Status</h2>
+                <div class="flex justify-center">
+                    <canvas id="pieChart"></canvas>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto mt-8 px-4">
+                <table class="min-w-full bg-white rounded-lg overflow-hidden shadow-lg">
+                    <thead class="bg-pink-400 text-white">
+                        <tr>
+                            <th class="py-3 px-6 text-left">Date</th>
+                            <th class="py-3 px-6 text-left">Test Name</th>
+                            <th class="py-3 px-6 text-left">Score</th>
+                            <th class="py-3 px-6 text-left">Risk Level</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-700">
+                        {% for test in test_results %}
+                        <tr class="border-b">
+                            <td class="py-3 px-6">{{ test.date }}</td>
+                            <td class="py-3 px-6">{{ test.test_name }}</td>
+                            <td class="py-3 px-6">{{ test.score }}</td>
+                            <td class="py-3 px-6">
+                                <span class="{% if test.risk_level == 'High Risk' %}text-red-500{% elif test.risk_level == 'Medium Risk' %}text-yellow-500{% else %}text-green-600{% endif %} font-semibold">
+                                    {{ test.risk_level }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center py-3">No test results found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+
+            <div class="card p-8 rounded-2xl shadow-xl">
+                <h2 class="text-3xl font-bold mb-6 text-center text-gray-800">Autism Video Interview Result</h2>
+                <table class="w-full bg-white shadow-md rounded-xl">
+                    <thead>
+                        <tr class="bg-gray-100">
+                            <th class="p-4 text-left">Date</th>
+                            <th class="p-4 text-left">Severity Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b">
+                            <td class="p-4">May 17, 2025</td>
+                            <td class="p-4">Medium</td>
+                            
+                        </tr>
+                    </tbody>
+                </table> 
+            </div>
+
+            <div class="p-6 bg-white rounded-xl shadow-md mt-8">
+                <h2 class="text-2xl font-bold mb-4 text-blue-800">🧩 Intervention Support System</h2>
+                <p class="text-gray-700 mb-4">Explore the following activities and resources to enhance social communication, reduce anxiety, and build confidence:</p>
+
+                <div class="grid md:grid-cols-2 gap-4">
+                    <!-- Communication Skills -->
+                    <div class="bg-blue-50 p-4 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold text-blue-700 mb-2">🗣️ Communication Practice</h3>
+                    <ul class="list-disc ml-5 text-sm text-gray-800">
+                        <li><a href="https://www.cdc.gov/ncbddd/actearly/milestones/index.html" target="_blank" class="text-blue-600 hover:underline">CDC Milestone Tracker</a> – Recognize communication patterns by age</li>
+                        <li><a href="https://www.playworks.org/resource/four-corners-communication-game/" target="_blank" class="text-blue-600 hover:underline">Four Corners Game</a> – Interactive communication activity</li>
+                        <li><a href="https://www.twinkl.com/resource/us-t-s-254864-social-skills-conversation-cards" target="_blank" class="text-blue-600 hover:underline">Conversation Cards</a> – Use prompts to practice dialogue</li>
+                    </ul>
+                    </div>
+
+                    <!-- Social Anxiety -->
+                    <div class="bg-green-50 p-4 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold text-green-700 mb-2">😰 Social Anxiety Support</h3>
+                    <ul class="list-disc ml-5 text-sm text-gray-800">
+                        <li><a href="https://www.anxietycanada.com/" target="_blank" class="text-green-600 hover:underline">Anxiety Canada Tools</a> – CBT-based tools for managing social anxiety</li>
+                        <li><a href="https://www.mindful.org/meditation/mindfulness-getting-started/" target="_blank" class="text-green-600 hover:underline">Mindfulness Basics</a> – Reduce anxiety with meditation</li>
+                        <li><a href="https://www.youtube.com/watch?v=MIr3RsUWrdo" target="_blank" class="text-green-600 hover:underline">Box Breathing Video</a> – Breathing technique for calming nerves</li>
+                    </ul>
+                    </div>
+
+                    <!-- Emotional Expression -->
+                    <div class="bg-yellow-50 p-4 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold text-yellow-700 mb-2">😊 Emotional Expression</h3>
+                    <ul class="list-disc ml-5 text-sm text-gray-800">
+                        <li><a href="https://www.understood.org/en/articles/emotion-charades" target="_blank" class="text-yellow-600 hover:underline">Emotion Charades</a> – Practice recognizing and expressing feelings</li>
+                        <li><a href="https://do2learn.com/picturecards/printcards/behaviors.htm" target="_blank" class="text-yellow-600 hover:underline">Visual Emotion Cards</a> – Use pictures to label emotions</li>
+                        <li><a href="https://www.thepathway2success.com/free-social-emotional-learning/" target="_blank" class="text-yellow-600 hover:underline">SEL Activities</a> – Free printable emotion-based activities</li>
+                    </ul>
+                    </div>
+
+                    <!-- Social Skills Games -->
+                    <div class="bg-purple-50 p-4 rounded-lg shadow-sm">
+                    <h3 class="text-lg font-semibold text-purple-700 mb-2">🎮 Social Skills Games</h3>
+                    <ul class="list-disc ml-5 text-sm text-gray-800">
+                        <li><a href="https://www.therapistaid.com/worksheets/social-skills-worksheets.pdf" target="_blank" class="text-purple-600 hover:underline">Printable Social Skills Games</a></li>
+                        <li><a href="https://pbskids.org/" target="_blank" class="text-purple-600 hover:underline">PBS Kids Games</a> – Interactive and educational social games</li>
+                        <li><a href="https://www.autismgames.org/" target="_blank" class="text-purple-600 hover:underline">AutismGames.org</a> – Games tailored for autistic learners</li>
+                    </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>  
+    
+
+    <script>
+    let pieChartInstance = null;
+
+    // ✅ Values from Django
+    const categoryCounts = {{ category_counts|safe }};
+    const latestTestName = "{{ latest_test_name }}";  // e.g. "M-CHAT-R", "ASSQ Test", "AQ Test"
+
+    console.log("Latest Test:", latestTestName);
+    console.log("Category Counts:", categoryCounts);
+
+    // Proceed only if there's category data
+    if (Object.keys(categoryCounts).length > 0) {
+        const ctx = document.getElementById('pieChart').getContext('2d');
+
+        if (pieChartInstance) {
+            pieChartInstance.destroy();  // Clean up previous chart
+        }
+
+        const labels = Object.keys(categoryCounts);
+        const data = Object.values(categoryCounts);
+
+        pieChartInstance = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: ['#FF6F61', '#6B8E23', '#2196F3', '#FFC107', '#4CAF50', '#FF5722'],
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function (context) {
+                                let percentage = (
+                                    context.raw / data.reduce((a, b) => a + b, 0) * 100
+                                ).toFixed(2);
+                                return `${context.label}: ${percentage}%`;
+                            }
+                        }
+                    },
+                    legend: {
+                        position: 'bottom'
+                    },
+                    title: {
+                        display: true,
+                        text: `${latestTestName} Risk Category Distribution`
+                    }
+                }
+            }
+        });
+    } else {
+        console.warn("No category data available to render pie chart.");
+    }
+    </script>
+
+    <script>
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const profileBtn = document.getElementById('profile-btn');
+        const profileMenu = document.getElementById('profile-menu');
+        const profileContainer = document.getElementById('profile-container');
+
+        menuBtn.addEventListener('click', function () {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        profileBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            profileMenu.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!profileContainer.contains(event.target)) {
+                profileMenu.classList.add('hidden');
+            }
+        });
+    </script>
+    <script>
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = "{% url 'home' %}";
+        }
+    </script>
+    <script>
+        console.log("Chart script running!");
+    </script>
+      
+</body>
+
+</html>

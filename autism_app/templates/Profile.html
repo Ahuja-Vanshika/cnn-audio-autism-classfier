@@ -1,0 +1,812 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Improved Profile Page</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="bg-[#FEB396] min-h-screen flex flex-col">
+
+    <nav class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex justify-between items-center 
+              ">
+
+                <div class="flex items-center">
+                    <button id="menu-btn" class="lg:hidden p-2 rounded-md focus:outline-none">
+                        <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" stroke-width="2"
+                            viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h8m-8 6h16"></path>
+                        </svg>
+                    </button>
+
+                    <div class="flex items-center">
+                        <img src="https://clipground.com/images/autism-symbol-png-19.png" alt="Autism Support"
+                            class="w-10">
+                        <a href="{% url 'home2' %}" class=" text-2xl font-bold ms-4 text-[#ff6b6b]">AutiVerse</a>
+                    </div>
+                </div>
+
+                <div class="hidden lg:flex space-x-1">
+                    <a href="{% url 'home2' %}"
+                        class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">Home</a>
+                    <a href="{% url 'about2' %}"
+                        class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About
+                        Us</a>
+
+                </div>
+
+                <div class="relative" id="profile-container">
+                    <button id="profile-btn" class="p-2 rounded-full focus:outline-none">
+                        <img src="{% static 'images/circle-user-solid.svg' %}" alt="Profile" class="w-10 rounded-full">
+                    </button>
+
+                    <div id="profile-menu" class="hidden absolute right-0 mt-3 bg-white shadow-lg rounded-md w-32">
+                        <a href="{% url 'profile' %}"
+                            class="block px-4 py-2 text-[#ff6b6b] hover:bg-gray-100 hover:rounded-md">Profile</a>
+                        <a href="{% url 'dashboard' %}"
+                            class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Dashboard</a>
+                        <a href="{% url 'logout' %}" onclick="logout()"
+                            class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Log out</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden bg-white shadow-md py-2">
+            <a href="{% url 'home2' %}"
+                class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">Home</a>
+            <a href="{% url 'about2' %}"
+                class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+
+        </div>
+    </nav>
+    
+
+    <section class="flex-grow flex justify-center items-start p-8">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-4xl">
+            <h2 class="text-3xl font-bold text-center text-gray-700 mb-6">Edit Profile</h2>
+            
+            <form method="POST" enctype="multipart/form-data" action="{% url 'profile' %}">
+                {% csrf_token %}
+                <div class="flex flex-col md:flex-row items-center md:items-start space-y-6 md:space-y-0 md:space-x-10">
+                    <div class="flex flex-col items-center">
+                        <!-- Profile Image -->
+                        {% if user.photo %}
+                            <img id="profileImage" src="{{ user.photo.url }}"
+                                 class="w-40 h-32 rounded-full border-4 border-blue-400 shadow-md object-cover overflow-hidden">
+                        {% else %}
+                            <img id="profileImage" src="{% static './images /circle-user-solid.svg' %}" alt="Profile Image"
+                                 class="w-40 h-32 rounded-full border-4 border-blue-400 shadow-md object-cover overflow-hidden">
+                        {% endif %}
+                        <!-- Image Upload Input -->
+                        <input type="file" id="imageUpload" name="photo" accept="image/*" class="hidden" onchange="loadFile(event)">
+                        <label for="imageUpload"
+                            class="mt-4 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 cursor-pointer text-sm">Upload Image
+                        </label>
+                    </div>
+
+                    <div class="w-full">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label class="text-gray-600 font-semibold">Name:</label>
+                                <input type="text" id="name" name="name" class="w-full border rounded-lg p-2" value="{{ user.name }}" required />
+
+                                <label class="text-gray-600 font-semibold">Age:</label>
+                                <input type="number" id="age" name="age" class="w-full border rounded-lg p-2" value="{{ user.age }}" />
+
+                                <label class="text-gray-600 font-semibold">Gender:</label>
+                                <select class="w-full border rounded-lg p-2" name="gender" required>
+                                    <option {% if user.gender == "Male" %}selected{% endif %} value="Male">Male</option>
+                                    <option {% if user.gender == "Female" %}selected{% endif %} value="Female">Female</option>
+                                    <option {% if user.gender == "Other" %}selected{% endif %} value="Other">Other</option>
+                                </select>
+                                <label class="text-gray-600 font-semibold">Location:</label>
+                                <input type="text" id="location" name="location" class="w-full border rounded-lg p-2" value="{{ user.location }}" />
+                            </div>
+                            <div>
+                                <label class="text-gray-600 font-semibold">Height:</label>
+                                <input type="text" id="height" name="height" class="w-full border rounded-lg p-2" value="{{ user.height }}" />
+
+                                <label class=" text-gray-600 font-semibold">Blood Group:</label>
+                                <input type="text" id="blood_group" name="blood_group" class="w-full border rounded-lg p-2" value="{{ user.blood_group }}" />
+
+                                <label class="text-gray-600 font-semibold">Date of Birth:</label>
+                                <input type="date" id="dob" name="dob" class="w-full border rounded-lg p-2" value="{{ user.dob|date:'Y-m-d' }}" />
+
+                            </div>
+                        </div>
+
+                        <div class="mt-6 flex justify-center">
+                            <button class="bg-blue-600 text-white px-6 py-2 rounded-lg shadow-md hover:bg-blue-700" type="submit">Save Changes</button>
+                        </div>
+                        
+                    </div>
+                </div>
+            </form>
+            
+            <script>
+                // Function to update the profile image preview
+                const loadFile = (event) => {
+                    const output = document.getElementById('profileImage');
+                    output.src = URL.createObjectURL(event.target.files[0]);
+                    output.style.objectFit = 'cover';
+                    output.onload = () => URL.revokeObjectURL(output.src);
+                };
+            </script>
+        
+        </div>
+    </section>
+
+    {% if messages %}
+        <div class="flex-grow flex justify-center">
+            <div class="mb-4">
+                {% for message in messages %}
+                    <div class="p-4 mb-4 text-sm rounded-lg
+                        {% if message.tags == 'success' %}
+                            text-green-800 bg-green-100
+                        {% elif message.tags == 'error' %}
+                            text-red-800 bg-red-100
+                        {% else %}
+                            text-gray-800 bg-gray-100
+                        {% endif %}
+                    " role="alert">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+            
+
+    <style>
+        .radio-horizontal ul {
+            display: flex;
+            gap: 20px;
+            padding-left: 0;
+            margin: 0;
+        }
+    
+        .radio-horizontal li {
+            list-style: none;
+        }
+    </style>
+    
+    {% comment %} Autism questionnaire {% endcomment %}
+    <section class="flex-grow flex justify-center items-start p-8 pt-0"style="margin-top:30px">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-4xl mx-auto"> 
+            <div class="container" style="background-color: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); width: 100%; max-width: 900px;">
+                <h2 class="text-3xl font-bold text-center text-gray-700 mb-6">Autism Screening test</h2>
+                {% comment %} {% if messages %}
+                <div class="mb-4">
+                    {% for message in messages %}
+                    <div class="p-4 mb-4 text-sm rounded-lg
+                        {% if message.tags == 'success' %}
+                            text-green-800 bg-green-100
+                        {% elif message.tags == 'error' %}
+                            text-red-800 bg-red-100
+                        {% else %}
+                            text-gray-800 bg-gray-100
+                        {% endif %}
+                    " role="alert">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %} {% endcomment %}
+                
+            
+                <!-- Choice Screen -->
+                <div id="choiceScreen" style="text-align: center;">
+                    <h3 class="text-xl font-semibold mb-2 text-gray-700">Select a Questionnaire</h3>
+                    <button onclick="showQuestionnaire('mChatQuestionnaire')" style="background-color: #4CAF50; color: white; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">M-CHAT-R (Toddler)</button>
+                    <button onclick="showQuestionnaire('aqQuestionnaire')" style="background-color: #4CAF50; color: white; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">AQ (Adult)</button>
+                    <button onclick="showQuestionnaire('assqQuestionnaire')" style="background-color: #4CAF50; color: white; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">ASSQ (Child)</button>
+                </div>
+            
+                <!-- M-CHAT-R Questionnaire -->
+                <div id="mChatQuestionnaire" class="questionnaire" style="display: none;">
+                    <h3 style="color: #333; text-align: center;">M-CHAT-R (Toddler)</h3>
+                    <form method="POST" action="{% url 'submit_mchat' %}">
+                        {% csrf_token %}
+                        {{ mchat_form.as_p }}
+                        <button type="submit" style="background-color: #4CAF50; color: white; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Submit</button>
+                        <button type="button" onclick="goBackToChoice()" style="background-color: #ccc; color: black; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Back</button>
+                    </form>
+                </div>
+        
+                <!-- ASSQ Questionnaire -->
+                <div id="assqQuestionnaire" class="questionnaire" style="display: none;">
+                    <h3 style="color: #333; text-align: center;">ASSQ (Child)</h3>
+                    <div style="background-color: #e8f5e9; padding: 15px; margin: 20px 0; border-radius: 5px; border-left: 5px solid #4CAF50;">
+                        <p style="color: #333; font-size: 16px; line-height: 1.6;">
+                            Please read each statement below and indicate whether this young person stands out as different from other
+                            people of their age in the following ways by selecting No, Somewhat, or Yes.
+                        </p>
+                    </div>
+                    <form method="POST" action="{% url 'submit_assq' %}">
+                        {% csrf_token %}
+                        {{ assq_form.as_p }}
+                        <button type="submit" style="background-color: #4CAF50; color: white; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Submit</button>
+                        <button type="button" onclick="goBackToChoice()" style="background-color: #ccc; color: black; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Back</button>
+                    </form>
+                </div> 
+
+               <!-- AQ Questionnaire -->
+                <div id="aqQuestionnaire" class="questionnaire" style="display: none;">
+                    <h3 style="color: #333; text-align: center;">AQ (Adult)</h3>
+                    <div style="background-color: #e8f5e9; padding: 15px; margin: 20px 0; border-radius: 5px; border-left: 5px solid #4CAF50;">
+                        <p style="color: #333; font-size: 16px; line-height: 1.6;">
+                            For each statement below, choose one response that best describes how strongly that statement applies to you:
+                        </p>
+                    </div>
+                    <form method="POST" action="{% url 'submit_aq' %}">
+                        {% csrf_token %}
+                        {{ aq_form.as_p }}
+                        <button type="submit" style="background-color: #4CAF50; color: white; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Submit</button>
+                        <button type="button" onclick="goBackToChoice()" style="background-color: #ccc; color: black; padding: 10px 20px; margin: 10px 0; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">Back</button>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+        
+        <script>
+            {% comment %} setTimeout(function() {
+                const messageContainer = document.getElementById('message-container');
+                if (messageContainer) {
+                  messageContainer.style.display = 'none';
+                }
+            }, 3000)
+            {% endif %} {% endcomment %}
+                
+            function showQuestionnaire(id) {
+                document.getElementById('choiceScreen').style.display = 'none';
+                const sections = ['mChatQuestionnaire', 'aqQuestionnaire', 'assqQuestionnaire'];
+                sections.forEach(section => {
+                    document.getElementById(section).style.display = section === id ? 'block' : 'none';
+                });
+            }
+
+            function goBackToChoice() {
+                document.getElementById('choiceScreen').style.display = 'block';
+                const sections = ['mChatQuestionnaire', 'aqQuestionnaire', 'assqQuestionnaire'];
+                sections.forEach(section => {
+                    document.getElementById(section).style.display = 'none';
+                });
+            }
+        </script>
+    </section>
+
+
+    <section class="flex-grow flex justify-center items-start p-8 pt-0"style="margin-top:30px">
+        <div class="bg-white p-8 rounded-2xl shadow-xl w-full max-w-4xl">
+            <h2 class="text-3xl font-bold text-center text-gray-700 mb-6">Online Assessment Video Interview</h2>
+
+            <div class="space-y-6">
+                <div class="border-2 border-dashed border-gray-300 rounded-xl p-4">
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <div class="flex-1">
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Record Behavior</h3>
+                            <div class="relative bg-gray-100 rounded-lg overflow-hidden aspect-video">
+                                <video id="videoPreview" autoplay muted class="w-full h-full object-cover"></video>
+                                <div id="questionBox" class="absolute bottom-4 left-4 right-4 bg-white bg-opacity-90 text-gray-800 p-4 rounded-xl shadow-md text-lg hidden">
+                                    <p id="questionText" class="font-medium mb-2">Question 1 goes here...</p>
+                                    <button id="nextQuestionBtn" class="mt-2 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Next</button>
+                                </div>                                
+                                <div id="videoPlaceholder"
+                                    class="absolute inset-0 flex items-center justify-center bg-gray-200">
+                                    <div class="text-center p-4">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 mx-auto text-gray-400"
+                                            fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                        </svg>
+                                        <p class="mt-2 text-gray-500">Video feed will appear here</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex justify-center gap-4 mt-4">
+                                <button id="startCamera"
+                                    class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                                    </svg>
+                                    Start Camera
+                                </button>
+                                <button id="recordBtn" disabled
+                                    class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 flex items-center gap-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none"
+                                        viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                            d="M9 10a1 1 0 011-1h4a1 1 0 011 1v4a1 1 0 01-1 1h-4a1 1 0 01-1-1v-4z" />
+                                    </svg>
+                                    Record (0:00)
+                                </button>
+                                <button id="stopCamera" disabled
+                                    class="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700">
+                                    Stop Camera
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex-1">
+                            <h3 class="text-xl font-semibold mb-2 text-gray-700">Instructions</h3>
+                            <div class="bg-blue-50 p-4 rounded-lg">
+                                <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                                    <li>Position yourself about 3 feet from the camera</li>
+                                    <li>Ensure good lighting on your face</li>
+                                    <li>Click 'Analyze' when finished</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="analysisResults" class="hidden border border-gray-200 rounded-xl p-6 bg-gray-50">
+                    <h3 class="text-2xl font-bold text-center text-gray-700 mb-4">Analysis Result</h3>
+
+                    <!-- Loading Indicator -->
+                    <div id="loadingIndicator" class="text-center text-gray-600">
+                        <span class="animate-pulse">Analyzing video, please wait...</span>
+                    </div>
+
+                    <!-- Final Result Section -->
+                    <div id="finalResult" class="hidden">
+                        <div class="flex justify-center items-center mb-6">
+                            <span id="resultLabel" class="text-3xl font-bold px-4 py-2 rounded-full bg-blue-100 text-blue-700"></span>
+                        </div>
+
+                        <div id="resultSummary" class="bg-white p-4 rounded-lg shadow-sm text-gray-700 text-center"></div>
+
+                        <div class="mt-6 flex justify-center">
+                            <button class="px-6 py-2 bg-blue-600 text-white rounded-lg shadow-md hover:bg-blue-700">
+                                Save Result
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+    <footer class="bg-white text-center py-4 shadow-md">
+        <p class="text-gray-600">&copy; 2025 Autism Support System. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const loadFile = (event) => {
+            const output = document.getElementById('profileImage');
+            output.src = URL.createObjectURL(event.target.files[0]);
+            output.style.objectFit = 'cover';
+            output.onload = () => URL.revokeObjectURL(output.src);
+        };
+
+    </script>
+    <script>
+        const menuBtn = document.getElementById('menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const profileBtn = document.getElementById('profile-btn');
+        const profileMenu = document.getElementById('profile-menu');
+        const profileContainer = document.getElementById('profile-container');
+
+        menuBtn.addEventListener('click', function () {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        profileBtn.addEventListener('click', function (event) {
+            event.stopPropagation();
+            profileMenu.classList.toggle('hidden');
+        });
+
+        document.addEventListener('click', function (event) {
+            if (!profileContainer.contains(event.target)) {
+                profileMenu.classList.add('hidden');
+            }
+        });
+    </script>
+
+    <script>
+        function startAnalysis(recordId) {
+            const analysisDiv = document.getElementById("analysisResults");
+            const loading = document.getElementById("loadingIndicator");
+            const resultDiv = document.getElementById("finalResult");
+            const resultLabel = document.getElementById("resultLabel");
+            const resultSummary = document.getElementById("resultSummary");
+
+            // Show container and loading
+            analysisDiv.classList.remove("hidden");
+            loading.classList.remove("hidden");
+            resultDiv.classList.add("hidden");
+
+            fetch(`/analyze-video/${recordId}/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "success") {
+                        const result = data.result; // e.g., "High", "Low", "Medium", "Mild"
+
+                        // Set result label
+                        resultLabel.textContent = result;
+
+                        // Choose summary text
+                        let summary = "";
+                        if (result === "High") {
+                            summary = "Significant behavioral indicators observed. We recommend professional consultation for a detailed assessment.";
+                        } else if (result === "Medium") {
+                            summary = "Some moderate behavioral signs were detected. Consider observing more patterns and consulting a specialist.";
+                        } else if (result === "Mild") {
+                            summary = "Mild indicators observed. No immediate concern, but continued monitoring is suggested.";
+                        } else if (result === "Low") {
+                            summary = "No significant indicators detected. Behavior appears typical based on current analysis.";
+                        } else {
+                            summary = "Unable to classify behavior accurately. Please try again or upload a clearer video.";
+                        }
+
+                        resultSummary.textContent = summary;
+
+                        // Show result, hide loading
+                        loading.classList.add("hidden");
+                        resultDiv.classList.remove("hidden");
+                    } else {
+                        loading.textContent = "Error: " + data.message;
+                    }
+                })
+                .catch(err => {
+                    loading.textContent = "Something went wrong. Please try again.";
+                    console.error(err);
+                });
+        }
+        const username = "{{ request.user.username|escapejs }}";
+        console.log("Logged in username:", username);
+    </script>
+
+
+    <script>
+        const username = "{{ request.user.username|escapejs }}";
+        console.log("Logged in username:", username);
+    </script> 
+
+    <script>
+        const videoPreview = document.getElementById('videoPreview');
+        const videoPlaceholder = document.getElementById('videoPlaceholder');
+        const startCamera = document.getElementById('startCamera');
+        const stopCamera = document.getElementById('stopCamera');
+        const recordBtn = document.getElementById('recordBtn');
+        const questionBox = document.getElementById('questionBox');
+        const questionText = document.getElementById('questionText');
+        const nextQuestionBtn = document.getElementById('nextQuestionBtn');
+
+        let stream = null;
+        let mediaRecorder = null;
+        let recordedChunks = [];
+        let recording = false;
+        let timerInterval = null;
+        let seconds = 0;
+
+        // List your questions here:
+        const questions = [
+            "What is your name?",
+            "What is your favorite color?",
+            "What animals do you like?",
+            "Do you like playing with friends?",
+            "What is your favorite toy?",
+            "What games do you like to play?"
+        ];
+        let currentQuestionIndex = 0;
+        let questionTimer = null;
+
+        // Show a question in the box
+        function showQuestion(index) {
+            if (index < questions.length) {
+                questionText.textContent = questions[index];
+                questionBox.classList.remove('hidden');
+            } else {
+                questionBox.classList.add('hidden'); // hide after last question
+            }
+        }
+
+        // Start the camera
+        startCamera.addEventListener('click', async () => {
+            try {
+                const constraints = {
+                    video: {
+                        facingMode: 'user',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: true
+                };
+
+                stream = await navigator.mediaDevices.getUserMedia(constraints)
+                    .catch(async () => {
+                        return await navigator.mediaDevices.getUserMedia({
+                            video: true,
+                            audio: true
+                        });
+                    });
+
+                videoPreview.srcObject = stream;
+                videoPlaceholder.classList.add('hidden');
+                startCamera.disabled = true;
+                stopCamera.disabled = false;
+                recordBtn.disabled = false;
+
+                showToast('Camera accessed successfully', 'success');
+            } catch (err) {
+                console.error("Error accessing camera:", err);
+                showToast('Could not access camera. Please check permissions.', 'error');
+
+                if (err.name === 'NotAllowedError') {
+                    showToast('Please allow camera access in your browser settings', 'error');
+                } else if (err.name === 'NotFoundError') {
+                    showToast('No camera found on this device', 'error');
+                }
+            }
+        });
+
+        // Stop the camera and reset
+        stopCamera.addEventListener('click', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            videoPreview.srcObject = null;
+            videoPlaceholder.classList.remove('hidden');
+
+            startCamera.disabled = false;
+            stopCamera.disabled = true;
+            recordBtn.disabled = true;
+            recordBtn.textContent = 'Record (0:00)';
+            recordBtn.disabled = true;
+
+            // Reset question display
+            questionBox.classList.add('hidden');
+            currentQuestionIndex = 0;
+            clearInterval(questionTimer);
+            clearInterval(timerInterval);
+            seconds = 0;
+            recordedChunks = [];
+            recording = false;
+        });
+
+        // Format time mm:ss
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60).toString().padStart(2, '0');
+            const s = (sec % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // Start / Stop recording
+        recordBtn.addEventListener('click', () => {
+            if (!recording) {
+                startRecording();
+            } else {
+                stopRecording();
+            }
+        });
+
+        {% comment %} function startRecording() {
+            recordedChunks = [];
+            if (!stream) {
+                alert('Camera not started yet!');
+                return;
+            }
+
+            // Try to use MP4 mimeType first, fallback to webm if not supported
+            let options = { mimeType: 'video/mp4' };
+            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                options = { mimeType: 'video/webm; codecs=vp9' };
+                if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                    options = { mimeType: 'video/webm; codecs=vp8' };
+                }
+            }
+
+            try {
+                mediaRecorder = new MediaRecorder(stream, options);
+            } catch (e) {
+                alert('MediaRecorder not supported on this browser.');
+                console.error(e);
+                return;
+            }
+
+            mediaRecorder.ondataavailable = function (e) {
+                if (e.data.size > 0) recordedChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = function () {
+            const videoBlob = new Blob(recordedChunks, { type: 'video/mp4' });
+            const formData = new FormData();
+            const filename = `interview.mp4`;
+            formData.append('video', videoBlob, filename);
+            formData.append('username', username);
+
+            fetch('/upload-video/', {
+                method: 'POST',
+                body: formData,
+            })
+            .then(res => res.json())
+            .then(data => {
+                console.log("Upload response:", data); // debug server response
+                if (data.status === 'success') {
+                    alert('Video uploaded successfully!');
+                    const recordId = data.record_id;
+                    startAnalysis(recordId);
+                } else {
+                    alert('Video upload failed: ' + (data.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                console.error('Upload error:', error);
+            });
+
+            // Reset UI
+            recordBtn.textContent = 'Record (0:00)';
+            recordBtn.disabled = false;
+            recording = false;
+            questionBox.classList.add('hidden');
+            clearInterval(questionTimer);
+            clearInterval(timerInterval);
+            currentQuestionIndex = 0;
+            seconds = 0;
+        };
+            mediaRecorder.start();
+            recording = true;
+
+            // Show first question
+            showQuestion(currentQuestionIndex);
+
+            // Enable the Next button for manual skipping questions
+            nextQuestionBtn.disabled = false;
+            nextQuestionBtn.onclick = () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion(currentQuestionIndex);
+                } else {
+                    questionBox.classList.add('hidden');
+                }
+            };
+
+            // Question changes every 30 seconds automatically
+            questionTimer = setInterval(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion(currentQuestionIndex);
+                } else {
+                    clearInterval(questionTimer);
+                    questionBox.classList.add('hidden');
+                }
+            }, 30000);
+
+            // Start timer for recording duration on button
+            seconds = 0;
+            recordBtn.textContent = `Stop (${formatTime(seconds)})`;
+            timerInterval = setInterval(() => {
+                seconds++;
+                recordBtn.textContent = `Stop (${formatTime(seconds)})`;
+            }, 1000);
+        } {% endcomment %}
+
+        function startRecording() {
+            recordedChunks = [];
+            if (!stream) {
+                alert('Camera not started yet!');
+                return;
+            }
+
+            // Use webm with vp8 + opus (includes audio)
+            let options = { mimeType: 'video/webm; codecs=vp8,opus' };
+            if (!MediaRecorder.isTypeSupported(options.mimeType)) {
+                alert('Your browser does not support WebM recording with audio.');
+                return;
+            }
+
+            try {
+                mediaRecorder = new MediaRecorder(stream, options);
+            } catch (e) {
+                alert('MediaRecorder not supported on this browser.');
+                console.error(e);
+                return;
+            }
+
+            mediaRecorder.ondataavailable = function (e) {
+                if (e.data.size > 0) recordedChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = function () {
+                const videoBlob = new Blob(recordedChunks, { type: 'video/webm' });
+                const formData = new FormData();
+                const filename = `interview.webm`;
+                formData.append('video', videoBlob, filename);
+                formData.append('username', username);
+
+                fetch('/upload-video/', {
+                    method: 'POST',
+                    body: formData,
+                })
+                .then(res => res.json())
+                .then(data => {
+                    console.log("Upload response:", data);
+                    if (data.status === 'success') {
+                        alert('Video uploaded successfully!');
+                        const recordId = data.record_id;
+                        startAnalysis(recordId);
+                    } else {
+                        alert('Video upload failed: ' + (data.message || 'Unknown error'));
+                    }
+                })
+                .catch(error => {
+                    console.error('Upload error:', error);
+                });
+
+                // Reset UI
+                recordBtn.textContent = 'Record (0:00)';
+                recordBtn.disabled = false;
+                recording = false;
+                questionBox.classList.add('hidden');
+                clearInterval(questionTimer);
+                clearInterval(timerInterval);
+                currentQuestionIndex = 0;
+                seconds = 0;
+            };
+
+            mediaRecorder.start();
+            recording = true;
+
+            // Show first question
+            showQuestion(currentQuestionIndex);
+
+            // Enable the Next button for manual skipping questions
+            nextQuestionBtn.disabled = false;
+            nextQuestionBtn.onclick = () => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion(currentQuestionIndex);
+                } else {
+                    questionBox.classList.add('hidden');
+                }
+            };
+
+            // Question changes every 30 seconds automatically
+            questionTimer = setInterval(() => {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    showQuestion(currentQuestionIndex);
+                } else {
+                    clearInterval(questionTimer);
+                    questionBox.classList.add('hidden');
+                }
+            }, 30000);
+
+            // Start timer for recording duration on button
+            seconds = 0;
+            recordBtn.textContent = `Stop (${formatTime(seconds)})`;
+            timerInterval = setInterval(() => {
+                seconds++;
+                recordBtn.textContent = `Stop (${formatTime(seconds)})`;
+            }, 1000);
+        }
+
+        function stopRecording() {
+            if (mediaRecorder && recording) {
+                mediaRecorder.stop();
+            }
+        }
+    </script>
+
+    <script>
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = "{% url 'logout' %}";
+        }
+    </script>
+</body>
+
+</html>

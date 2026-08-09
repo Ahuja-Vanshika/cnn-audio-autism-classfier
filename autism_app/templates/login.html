@@ -1,0 +1,164 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Page</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (localStorage.getItem('isLoggedIn') === 'true') {
+        window.location.href = "{% url 'home' %}";
+      }
+    });
+
+    function handleLogin(event) {
+      event.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+
+      const user = users.find(u => u.username === username && u.password === password);
+
+      if (user) {
+        localStorage.setItem('isLoggedIn', 'true');
+        localStorage.setItem('currentUser', JSON.stringify(user));
+
+        showToast('Login successful! Redirecting...', 'success');
+
+        setTimeout(() => {
+          window.location.href = "{% url 'home2' %}";
+        }, 1500);
+      } else {
+        showToast('Invalid username or password', 'error');
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `fixed bottom-4 right-4 px-6 py-3 rounded-lg shadow-lg text-white ${type === 'error' ? 'bg-red-500' :
+        type === 'success' ? 'bg-green-500' : 'bg-blue-500'
+        }`;
+      toast.textContent = message;
+      document.body.appendChild(toast);
+
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  </script>
+</head>
+
+<body>
+  <nav class="bg-white shadow-md">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex justify-between items-center 
+              ">
+
+        <div class="flex items-center">
+          <button id="menu-btn" class="lg:hidden p-2 rounded-md focus:outline-none">
+            <svg class="w-6 h-6 text-gray-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h8m-8 6h16"></path>
+            </svg>
+          </button>
+
+          <div class="flex items-center">
+            <img src="https://clipground.com/images/autism-symbol-png-19.png" alt="Autism Support" class="w-10">
+            <a href="{% url 'home' %}" class=" text-2xl font-bold ms-4 text-[#ff6b6b]">AutiVerse</a>
+          </div>
+        </div>
+
+        <div class="hidden lg:flex space-x-1">
+          <a href="{% url 'home' %}"
+            class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">Home</a>
+          <a href="{% url 'about' %}"
+            class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+
+        </div>
+
+        <div class="relative" id="profile-container">
+          <button id="profile-btn" class="p-2 rounded-full focus:outline-none">
+            <img src="{% static 'img/circle-user-solid.svg' %}" alt="Profile" class="w-10 rounded-full">
+          </button>
+
+          <div id="profile-menu" class="hidden absolute right-0 mt-3 bg-white shadow-lg rounded-md w-32">
+            <a href="{% url 'login' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Log In</a>
+            <a href="{% url 'signup' %}" class="block px-4 py-2 text-gray-700 hover:bg-gray-100 hover:rounded-md">Sign Up</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden bg-white shadow-md py-2">
+      <a href="{% url 'home' %}"
+        class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">Home</a>
+      <a href="{% url 'home' %}"
+        class="hover:bg-slate-100 px-4 py-2 cursor-pointer hover:rounded-md hover:text-[#ff6b6b]">About Us</a>
+
+    </div>
+  </nav>
+
+
+  <div class="flex items-center justify-center min-h-screen bg-gray-100">
+    <div class="bg-white p-6 rounded-lg shadow-md w-full max-w-md">
+      <h2 class="text-2xl font-bold text-center mb-4">Login</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="space-y-4">
+          <div>
+            <label for="username" class="block font-medium">Username:</label>
+            <input type="text" name="username" placeholder="Username" required class="w-full p-2 border border-gray-300 rounded-md">
+          </div>
+
+          <div>
+            <label for="password" class="block font-medium">Password:</label>
+            <input type="password" name="password" placeholder="Password" required class="w-full p-2 border border-gray-300 rounded-md">
+          </div>
+
+          <button type="submit" class="w-full bg-[#ff6b6b] text-white p-2 rounded-md hover:bg-[#f6ac91]">Login</button>
+        </div>
+        <div>
+          <button type="button" onclick="window.location.href= '{% url 'signup' %}'"
+            class="w-full mt-2 bg-gray-200 text-gray-700 p-2 rounded-md hover:bg-gray-300">
+            Create Account
+          </button>
+        </div>
+      </form>
+      {% if error %}
+        <div class="alert alert-danger">{{ error }}</div>
+      {% endif %}
+      {% comment %} <div class="text-center mt-4">
+        <span class="text-gray-600">Don't have an account? </span>
+        <a href="{% url 'signup' %}" class="text-[#ff6b6b] hover:underline">Sign up here</a>
+      </div> {% endcomment %}
+    </div>
+  </div>
+  <script>
+    const menuBtn = document.getElementById('menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const profileBtn = document.getElementById('profile-btn');
+    const profileMenu = document.getElementById('profile-menu');
+    const profileContainer = document.getElementById('profile-container');
+
+    menuBtn.addEventListener('click', function () {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    profileBtn.addEventListener('click', function (event) {
+      event.stopPropagation();
+      profileMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!profileContainer.contains(event.target)) {
+        profileMenu.classList.add('hidden');
+      }
+    });
+  </script>
+</body>
+
+</html>
