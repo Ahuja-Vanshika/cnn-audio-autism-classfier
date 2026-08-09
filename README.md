@@ -27,6 +27,3 @@ The system combines **self-reported data** with **speech recognition** and **eye
 - **Libraries:** MediaPipe, Pandas, NumPy, Matplotlib, TextBlob, spaCy
 
 ---
-
-## 📂 Project Structure
-
